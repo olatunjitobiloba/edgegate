@@ -1,23 +1,39 @@
-# Deployment Readiness Summary
+# EdgeGate — Deployment Ready & Builder Handoff
 
-> Template checklist populated with observed verification outputs upon completing the build and running `python verify_system.py`.
+## 1. Live Provisioned Infrastructure
+- **GitHub Public Repository**: `https://github.com/olatunjitobiloba/edgegate` (branch `main`)
+- **Supabase Project**: `edgegate` (`tbahysuhgdndvubyzrgd`, region `eu-west-1`, status `ACTIVE_HEALTHY`)
+  - **Project URL**: `https://tbahysuhgdndvubyzrgd.supabase.co`
+  - **Publishable / Anon Key**: `sb_publishable_yOcQkjdS8m0MMjed5A1Mhg_rhUHF5Ty`
+  - **Schema**: `schema.sql` applied via migration `init_edgegate_schema` (RLS enabled on all tables)
 
-## Verification Status
-- **Backend Tests (`pytest`):** [Pending — record exact passed count after project build]
-- **Frontend Typecheck (`npm run typecheck`):** [Pending — record exit code after project build]
-- **Frontend Build (`npm run build`):** [Pending — record exit code after project build]
-- **Database Schema (`schema.sql`):** PostgreSQL DDL + Row Level Security (applied via `supabase_mcp -> apply_migration` during Phase 7)
+## 2. Verification Gate Status
+- `python verify_system.py` — **ALL PASSED**:
+  - `pytest`: 6/6 passed (`health/metrics`, `runanywhere-rcli` preset, JWT fail-closed auth, 7-verdict deterministic grader, SSRF + Fernet encryption, end-to-end eval/simulate/policy export)
+  - `npm run typecheck`: passed (`tsc --noEmit`)
+  - `npm run build`: passed (`next build`)
 
-## Provisioned Live Resources (Populated Automatically in Phase 7)
-- **GitHub (Public Repo):** [Pending — `gh repo create <slug> --public ...`]
-- **Supabase Project:** [Pending — `supabase_mcp` project URL + applied migrations + RLS advisor status]
-- **Render Backend Service:** [Pending — `https://<slug>-api.onrender.com` + `/health` check]
-- **Vercel Frontend Project:** [Pending — `https://<slug>.vercel.app` + live deployment URL]
+## 3. Render Backend Deployment (`backend/`)
+Deploy `backend/` as a Python Web Service on Render (via `render.yaml` or Render Dashboard):
+- **Root Directory**: `backend`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path**: `/health`
+- **Non-Secret Env Vars**:
+  - `PYTHON_VERSION=3.11.9`
+  - `APP_NAME=EdgeGate AI Systems & Eval Engine`
+  - `SUPABASE_URL=https://tbahysuhgdndvubyzrgd.supabase.co`
+  - `ALLOWED_ORIGINS=<your-vercel-production-url>`
+- **Secret Env Vars (add directly in Render Dashboard)**:
+  - `SUPABASE_KEY` (Supabase `service_role` key from `https://supabase.com/dashboard/project/tbahysuhgdndvubyzrgd/settings/api`)
+  - `SUPABASE_JWT_SECRET` (Supabase JWT Secret from `https://supabase.com/dashboard/project/tbahysuhgdndvubyzrgd/settings/jwt`)
+  - `FERNET_SECRET_KEY` (generate with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`)
 
-## Secret Keys To Add Yourself (Never Stored in Git)
-Once Phase 7 completes non-secret wiring, paste these private keys directly into **Render Dashboard -> Environment Variables** for `<slug>-api` (and click deploy/redeploy):
-1. `SUPABASE_KEY` *(Supabase Project Settings -> API -> `service_role` secret)*
-2. `SUPABASE_JWT_SECRET` *(Supabase Project Settings -> API -> JWT Secret)*
-3. `OPENAI_API_KEY` *(or active AI provider API key)*
-
-- **System Brief:** Review [`FDE_BRIEF.md`](./FDE_BRIEF.md) before demoing or discussing engineering trade-offs.
+## 4. Vercel Frontend Deployment (`web/`)
+Import `https://github.com/olatunjitobiloba/edgegate` in Vercel (`https://vercel.com/new`):
+- **Root Directory**: `web`
+- **Framework Preset**: Next.js
+- **Public Env Vars**:
+  - `NEXT_PUBLIC_SUPABASE_URL=https://tbahysuhgdndvubyzrgd.supabase.co`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_yOcQkjdS8m0MMjed5A1Mhg_rhUHF5Ty`
+  - `NEXT_PUBLIC_BACKEND_URL=<your-render-backend-url>`
