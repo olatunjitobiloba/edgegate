@@ -35,18 +35,17 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            Hybrid AI Routing Simulator & Small-Model Tool-Calling Eval Harness
+            Hybrid AI Routing Simulator &amp; Small-Model Tool-Calling Eval Harness
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 leading-[1.1]">
             Stop silent tool-call hallucinations before production.
           </h1>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
-            Small quantized models (0.5B–4B) save 60–80% on inference—until they reply{" "}
+            Small quantized models (0.5B to 4B) cut inference bills by 60 to 80%, until they reply{" "}
             <code className="font-mono text-sm bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded border border-rose-200">
               &ldquo;Done!&rdquo;
             </code>{" "}
-            with zero tool calls on compound commands. EdgeGate stress-tests your exact JSON tool
+            with zero tool calls on compound commands. EdgeGate tests your exact JSON tool
             contracts and compiles a signed hybrid routing policy.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
