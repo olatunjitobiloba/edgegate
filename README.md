@@ -2,6 +2,9 @@
 
 **Hybrid AI Routing Simulator & Small-Model Tool-Calling Evaluation Harness**
 
+- **Live Web App (Vercel):** https://edgegate.vercel.app
+- **Live API Engine (Render):** https://edgegate-ai-backend-xhe6.onrender.com ([Health](https://edgegate-ai-backend-xhe6.onrender.com/health) · [OpenAPI Docs](https://edgegate-ai-backend-xhe6.onrender.com/docs))
+
 EdgeGate enables AI engineering teams to stress-test small quantized models (`0.5B–4B`) against cloud fallbacks on their exact JSON Schema Draft-07 tool contracts before production deployment. It catches silent tool-calling failures—especially `HALLUCINATED_SUCCESS` (`"Done!"` with zero tool calls on compound commands)—and compiles a SHA-256 signed routing policy with drop-in Python and TypeScript router snippets.
 
 ---
