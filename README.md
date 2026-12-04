@@ -33,9 +33,8 @@ Every evaluation trace is graded deterministically against your JSON Schema Draf
 
 ## Repository Structure
 
-- `backend/` — Python 3.11 + FastAPI + Pydantic v2 evaluation harness, deterministic grader, adversarial mutator, zero-LLM Pareto simulator, `render.yaml`, and `pytest` suite.
+- `backend/` — Python 3.11 + FastAPI + Pydantic v2 evaluation harness, deterministic grader, adversarial mutator, zero-LLM Pareto simulator, `render.yaml`, `schema.sql`, and `pytest` suite.
 - `web/` — Next.js 15 App Router + Tailwind v4 + TanStack Query frontend with the 30-second RunAnywhere RCLI sandbox (`/dashboard`).
-- `schema.sql` — Supabase PostgreSQL schema with strict `TO authenticated` RLS, `FOR UPDATE SKIP LOCKED` job queue index, and `ai_runs` cost-attribution ledger.
 
 ## Local Quickstart
 
