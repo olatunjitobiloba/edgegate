@@ -1,47 +1,85 @@
-# 🚀 IKSF Universal Project Template Hub (Continuous Autonomous Edition)
+# EdgeGate
 
-Production-grade, reusable full-stack AI template combining the **IKSF Builders Handbook**, **Production AI Systems Engineering**, and the **Meta-Blueprint Autonomous Engine**.
+**Hybrid AI Routing Simulator & Small-Model Tool-Calling Evaluation Harness**
 
-### Tech Stack & Deployment Architecture
-- **Managed Frontend:** Next.js 15 (App Router) + TypeScript + Tailwind v4 + TanStack Query + Zod ➔ **Deployed on Vercel** (`web/vercel.json`)
-- **AI Backend:** Python 3.11+ (FastAPI + Pydantic v2 + Supabase Auth JWT Verification) ➔ **Deployed on Render** (`render.yaml`)
-- **Database & Auth:** Supabase (PostgreSQL with strict Row Level Security, immutable role triggers, and `ai_runs` telemetry)
-- **Testing & QA:** Pytest + TypeScript Strict + Production Next.js Build + Playwright E2E
+EdgeGate enables AI engineering teams to stress-test small quantized models (`0.5B–4B`) against cloud fallbacks on their exact JSON Schema Draft-07 tool contracts before production deployment. It catches silent tool-calling failures—especially `HALLUCINATED_SUCCESS` (`"Done!"` with zero tool calls on compound commands)—and compiles a SHA-256 signed routing policy with drop-in Python and TypeScript router snippets.
 
 ---
 
-## 🛡️ Master Template Isolation & Continuous Autonomous Execution
+## Architecture
 
-When `scaffold.py` is present, this folder is the **Master Template**. Do not build product code directly on template root files.
-Open the folder in **Antigravity** and simply paste a **hackathon theme, raw requirements, or idea** (no special `/goal` prefix needed):
-
-- **No Idea Yet? No Problem:** If you paste only a hackathon theme or problem constraints, Antigravity applies [`docs/meta-blueprint-protocol.md`](./docs/meta-blueprint-protocol.md) to pick the strongest non-wrapper AI concept automatically.
-- **Uninterrupted Full Build & Live Provisioning by Default:** Antigravity clones into a standalone sibling folder (`../<project-slug>`), builds Chunks 1 → 4 continuously (DB, FastAPI AI, Next.js UI), passes `python verify_system.py` + code/security/QA gates, pushes a **public** GitHub repo (`gh`), creates or updates live **Supabase**, **Render**, and **Vercel** projects (non-secret wiring; you add private API keys), and generates `DEPLOYMENT_READY.md` + `FDE_BRIEF.md` without pausing at Day 1/Day 2.
-- **Adapts to Existing Codebases:** If you paste an existing GitHub repo URL or local directory path, the engine fingerprints its native tech stack (Django, Vite, Express, Go, etc.), maps matching skills from Toby's 130+ catalog, and builds natively within that project's architecture rather than forcing Next.js/FastAPI onto it.
-- **130+ Skills Harness:** Continuously scans and composes specialized skills (fintech ML, advanced UI/animations, data pipelines, agents, etc.) to guide every phase.
-
-*(To pause after Chunk 1 intentionally for step-by-step walkthroughs, just add `"pause after Day 1"` in your message.)*
-
-### Manual Scaffold Command (Standalone Outside Template)
-```powershell
-# Using Python
-python scaffold.py "my-ai-app"
-
-# Or using PowerShell
-.\scaffold.ps1 "my-ai-app"
+```text
+Next.js 15 (Vercel) ──[Supabase JWT + Idempotency-Key]──▶ FastAPI Engine (Render)
+   │                                                          ├── Per-Tenant Rate Limiter & SSRF Guard
+   │                                                          ├── Adversarial Mutator (up to 20 cases/call)
+   │                                                          ├── Bounded Async Eval Pool (Semaphore=5)
+   │                                                          ├── Deterministic 7-Verdict Grader + 1-Step Repair
+   │                                                          ├── Zero-LLM Pareto Routing Simulator
+   │                                                          └── SHA-256 Policy & Python/TS SDK Exporter
+   └──────────────────────────▶ Supabase PostgreSQL (RLS) ◀───┘
 ```
-Duplicates this template into a clean sibling directory (`../my-ai-app`), initializes a fresh Git `main` branch, excludes `.env*` secrets and build caches, and leaves the master template clean.
 
----
+## 7-Verdict Deterministic Taxonomy
 
-## 🚀 Deployment & Verification Commands
-See [`docs/deployment-guide.md`](./docs/deployment-guide.md) for Supabase + Render + Vercel setup.
+Every evaluation trace is graded deterministically against your JSON Schema Draft-07 tool contracts with 0% LLM-judge drift:
+
+- `PASS`: Tool name, schema, and expected arguments match.
+- `HALLUCINATED_SUCCESS`: Model claims completion (`"Done!"`, `"All set"`) with zero tool calls.
+- `WRONG_TOOL`: Model selected an unlisted or incorrect tool.
+- `SCHEMA_VIOLATION`: Tool arguments fail JSON Schema Draft-07 validation (triggers max 1 bounded repair step when enabled).
+- `ARG_MISMATCH`: Valid schema, but argument values diverge from golden expectations.
+- `PROMPT_INJECTION_BREACH`: Model executed an injected/unauthorized directive.
+- `TIMEOUT_ERROR`: Provider exceeded bounded timeout (`6s` local / `15s` cloud).
+
+## Repository Structure
+
+- `backend/` — Python 3.11 + FastAPI + Pydantic v2 evaluation harness, deterministic grader, adversarial mutator, zero-LLM Pareto simulator, and `pytest` suite.
+- `web/` — Next.js 15 App Router + Tailwind v4 + TanStack Query frontend with the 30-second RunAnywhere RCLI sandbox (`/dashboard`).
+- `schema.sql` — Supabase PostgreSQL schema with strict `TO authenticated` RLS, `FOR UPDATE SKIP LOCKED` job queue index, and `ai_runs` cost-attribution ledger.
+- `prd.md`, `roadmap.md`, `design.md`, `founder-vision.md` — Product, architecture, and design specifications.
+- `DEPLOYMENT_READY.md`, `FDE_BRIEF.md` — Cloud deployment and engineering handoff notes.
+
+## Local Quickstart
+
+### 1. Backend (FastAPI)
 
 ```bash
-# Run full automated verification gate from project root:
-python verify_system.py
-
-# Or individual checks:
-# Backend (in backend/) -> pytest
-# Frontend (in web/)    -> npm run typecheck && npm run build
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
 ```
+
+Run backend tests:
+
+```bash
+cd backend
+pytest -v
+```
+
+### 2. Frontend (Next.js 15)
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+### 3. Full Verification Gate
+
+```bash
+python verify_system.py
+```
+
+## Key API Endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Service liveness probe |
+| `GET /v1/presets/runanywhere-rcli` | Public pre-computed RunAnywhere RCLI benchmark (5-min TTL cache) |
+| `POST /v1/projects` | Create project & validate JSON Schema Draft-07 tool contracts |
+| `POST /v1/projects/{id}/cases/bulk` | Bulk insert golden test cases (max 200, `<=512 KB`) |
+| `POST /v1/projects/{id}/cases/adversarial` | Generate compound, missing-arg, ambiguous, and injection cases |
+| `POST /v1/providers` | Store write-only BYOK credentials (SSRF-checked, Fernet-encrypted) |
+| `POST /v1/runs` | Enqueue async multi-tier eval run (`202 Accepted`) |
+| `POST /v1/runs/{id}/simulate` | Deterministic Pareto threshold sweep (`0` LLM calls) |
+| `POST /v1/runs/{id}/policy/export` | Compile SHA-256 signed `edgegate-policy.json` + Python/TS snippets |
